@@ -70,6 +70,12 @@ Screenshots are stored in `docs/screenshots/`:
 - `07-dashboard-overview.png`, `08-daily-log-and-reports.png`, `09-reports-summary.png`, `10-insights-glucose-chart.png` — authenticated dashboard and reporting views.
 - `11-add-reading-modal.png`, `12-delete-reading-confirmation.png` — reading CRUD modal states.
 
+### Product walkthrough
+
+![Sweety product walkthrough collage](docs/screenshots/sweety-product-walkthrough-collage.png)
+
+[Watch the 2-minute 15-second walkthrough video](docs/screenshots/sweety-product-walkthrough.mp4)
+
 To regenerate the collage after replacing screenshots, run:
 
 ```powershell
