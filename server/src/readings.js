@@ -45,6 +45,19 @@ export function createReadingService(prisma) {
       const readings = await prisma.reading.findMany({ where, orderBy: [{ date: 'desc' }, { slot: 'asc' }] });
       return readings.map(serializeReading);
     },
+    async listPage(userId, from, to, page = 1, limit = 20) {
+      const parsedPage = Number(page);
+      const parsedLimit = Number(limit);
+      if (!Number.isInteger(parsedPage) || parsedPage < 1) throw new AppError(400, 'Page must be a positive whole number.');
+      if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) throw new AppError(400, 'Limit must be between 1 and 100.');
+      const where = { userId };
+      if (from || to) where.date = { ...(from ? { gte: parseDateString(from, 'from date') } : {}), ...(to ? { lte: parseDateString(to, 'to date') } : {}) };
+      const [total, readings] = await Promise.all([
+        prisma.reading.count({ where }),
+        prisma.reading.findMany({ where, orderBy: [{ date: 'desc' }, { slot: 'asc' }], skip: (parsedPage - 1) * parsedLimit, take: parsedLimit })
+      ]);
+      return { readings: readings.map(serializeReading), pagination: { page: parsedPage, limit: parsedLimit, total, totalPages: Math.ceil(total / parsedLimit) } };
+    },
     async update(userId, id, input) {
       const current = await prisma.reading.findFirst({ where: { id, userId } });
       if (!current) throw new AppError(404, 'Reading not found.');

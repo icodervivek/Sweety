@@ -12,8 +12,9 @@ function fakeDb(initial = []) {
   const reading = {
     async findFirst({ where }) { return rows.find((row) => matches(row, where)) || null; },
     async count({ where }) { return rows.filter((row) => matches(row, where)).length; },
-    async findMany({ where, orderBy }) {
-      return rows.filter((row) => matches(row, where)).sort((a, b) => a.date - b.date || a.slot.localeCompare(b.slot));
+    async findMany({ where, orderBy, skip = 0, take }) {
+      const result = rows.filter((row) => matches(row, where)).sort((a, b) => a.date - b.date || a.slot.localeCompare(b.slot));
+      return take === undefined ? result : result.slice(skip, skip + take);
     },
     async create({ data }) { const row = { id: `reading-${rows.length + 1}`, createdAt: new Date(), updatedAt: new Date(), ...data }; rows.push(row); return row; },
     async update({ where, data }) { const row = rows.find((item) => item.id === where.id); Object.assign(row, data, { updatedAt: new Date() }); return row; },
@@ -45,5 +46,15 @@ describe('reading service', () => {
     await expect(service.update('user-1', second.id, { slot: 'MORNING' })).rejects.toThrow('You already have a Morning (fasting) reading for this date.');
     for (const slot of ['AFTER_BREAKFAST', 'AFTER_DINNER']) await service.create('user-1', { ...base, slot });
     await expect(service.update('user-1', first.id, { slot: 'AFTER_BREAKFAST' })).rejects.toThrow('You already have an After breakfast reading for this date.');
+  });
+
+  it('returns paginated readings with metadata', async () => {
+    const db = fakeDb();
+    const service = createReadingService(db);
+    await service.create('user-1', { ...base, slot: 'MORNING' });
+    await service.create('user-1', { ...base, slot: 'AFTER_BREAKFAST' });
+    const result = await service.listPage('user-1', undefined, undefined, 2, 1);
+    expect(result.readings).toHaveLength(1);
+    expect(result.pagination).toEqual({ page: 2, limit: 1, total: 2, totalPages: 2 });
   });
 });

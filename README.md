@@ -24,13 +24,24 @@ npm run build
 npm run dev
 ```
 
-For a clean checkout, run `npm run install:all` first. The migration command is safe to rerun, and the seed command recreates the repeatable demo account and sample readings. The server test suite contains 15 tests; the client suite contains 2 focused interaction tests.
+For a clean checkout, run `npm run install:all` first. The migration command is safe to rerun, and the seed command recreates the repeatable demo account and sample readings. The server test suite contains 16 tests; the client suite contains 2 focused interaction tests.
+
+### Docker Compose
+
+Docker Compose starts PostgreSQL, the API, and the Vite client together:
+
+```powershell
+docker compose up --build
+```
+
+The Compose database is exposed on host port `55432`; the app remains available at `http://localhost:5173`. To stop the stack, run `docker compose down`.
 
 The server uses `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `PORT`, and `CLIENT_ORIGIN`. The API exposes `POST /api/auth/register` and `POST /api/auth/login`; successful login returns a bearer token. Protected reading/report endpoints require `Authorization: Bearer <token>`.
 
 ### Reading API
 
 - `GET /api/readings?from=YYYY-MM-DD&to=YYYY-MM-DD`
+- `GET /api/readings?page=1&limit=20` (optional pagination; `limit` is capped at 100)
 - `POST /api/readings` with `{ "date": "2026-10-15", "slot": "AFTER_LUNCH", "value": 120 }`
 - `PATCH /api/readings/:id` with any valid reading fields
 - `DELETE /api/readings/:id`
@@ -66,5 +77,5 @@ The seed command creates `demo@sweety.local` with password `DemoPass123!` and fo
 - Dates are treated as calendar dates (`YYYY-MM-DD`) rather than timestamps so readings do not move across days because of browser time zones.
 - The four supported slots are stored as stable enum keys and displayed with the assignment's human-readable labels.
 - This assignment uses JWT storage in browser storage for a compact demo. A production version should prefer secure httpOnly cookies, stronger operational secret management, and deployment configuration.
-- The chart and custom calendar are implemented. With more time I would add Docker Compose, pagination, end-to-end browser tests, and deployment documentation.
+- The chart, custom calendar, pagination, and Docker Compose setup are implemented. With more time I would add Redis report caching, a BullMQ reminder worker, a doctor/patient role, end-to-end browser tests, and deployment documentation.
 - The submission walkthrough artifacts are stored under `docs/screenshots/` when captured.

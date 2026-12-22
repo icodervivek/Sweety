@@ -25,7 +25,11 @@ export function createApp({ db = prisma } = {}) {
   }));
 
   app.use('/api/readings', requireAuth);
-  app.get('/api/readings', asyncHandler(async (req, res) => res.json({ readings: await readingService.list(req.userId, req.query.from, req.query.to) })));
+  app.get('/api/readings', asyncHandler(async (req, res) => {
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    if (hasPagination) return res.json(await readingService.listPage(req.userId, req.query.from, req.query.to, req.query.page, req.query.limit));
+    return res.json({ readings: await readingService.list(req.userId, req.query.from, req.query.to) });
+  }));
   app.post('/api/readings', asyncHandler(async (req, res) => res.status(201).json({ reading: await readingService.create(req.userId, req.body) })));
   app.patch('/api/readings/:id', asyncHandler(async (req, res) => res.json({ reading: await readingService.update(req.userId, req.params.id, req.body) })));
   app.delete('/api/readings/:id', asyncHandler(async (req, res) => { await readingService.remove(req.userId, req.params.id); res.status(204).send(); }));
