@@ -19,8 +19,12 @@ Copy `.env.example` to `server/.env` (or configure the same variables in your sh
 npm run db:migrate
 npm run db:seed
 npm test
+npm test --prefix client -- --run
+npm run build
 npm run dev
 ```
+
+For a clean checkout, run `npm run install:all` first. The migration command is safe to rerun, and the seed command recreates the repeatable demo account and sample readings. The server test suite contains 15 tests; the client suite contains 2 focused interaction tests.
 
 The server uses `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `PORT`, and `CLIENT_ORIGIN`. The API exposes `POST /api/auth/register` and `POST /api/auth/login`; successful login returns a bearer token. Protected reading/report endpoints require `Authorization: Bearer <token>`.
 
@@ -36,6 +40,23 @@ The server uses `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `PORT`, and `CLI
 
 Reading values must be whole numbers from 40 through 600 mg/dl. Dates cannot be in the future, each slot can appear only once per day, and a user can have at most four readings per day. The API returns the assignment messages for missing values, invalid ranges, duplicate slots, daily limits, and future dates.
 
+## Current UI features
+
+- Daily, month-to-date, and previous-month report cards with highest, lowest, average, count, and friendly empty states.
+- A month-to-date glucose trend chart with reading points and date labels.
+- A custom calendar used by both the dashboard viewing-date control and the Add/Edit Reading modal.
+- Calendar markers show which dates contain logged readings, including dates from the loaded reading history.
+- Responsive landing page, standalone authentication screen, dashboard navigation, modal CRUD forms, confirmation dialogs, and success/error toasts.
+
+## Submission artifacts
+
+Screenshots are stored in `docs/screenshots/`:
+
+- `homepage.png` — public landing page and hero visualization.
+- `dashboard.png` — authenticated dashboard with daily summary and reading history.
+
+For the final 2–3 minute walkthrough, show the same flow in the running app: create an account or use the demo account, add/edit/delete a reading, trigger a validation message, open the marked-date calendar, and scroll to the daily, month-to-date, previous-month reports and glucose chart.
+
 ## Demo account
 
 The seed command creates `demo@sweety.local` with password `DemoPass123!` and four sample readings. Seeding is repeatable for that demo account.
@@ -45,4 +66,5 @@ The seed command creates `demo@sweety.local` with password `DemoPass123!` and fo
 - Dates are treated as calendar dates (`YYYY-MM-DD`) rather than timestamps so readings do not move across days because of browser time zones.
 - The four supported slots are stored as stable enum keys and displayed with the assignment's human-readable labels.
 - This assignment uses JWT storage in browser storage for a compact demo. A production version should prefer secure httpOnly cookies, stronger operational secret management, and deployment configuration.
-- With more time I would add Docker Compose, pagination, a monthly chart, end-to-end browser tests, and deployment documentation.
+- The chart and custom calendar are implemented. With more time I would add Docker Compose, pagination, end-to-end browser tests, and deployment documentation.
+- The submission walkthrough artifacts are stored under `docs/screenshots/` when captured.

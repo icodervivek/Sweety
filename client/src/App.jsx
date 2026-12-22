@@ -191,7 +191,8 @@ function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
                 <span className="overline">A calmer dashboard</span>
                 <h2>Know your day at a glance.</h2>
               </div>
-              <span className="preview-heading">Today · Dec 22</span>
+              <span className="preview-av">Today · Dec 22</span>
+              <span className="preview-av">Today · Dec 22</span>
             </div>
             <div className="preview-stats">
               <div>
@@ -897,6 +898,7 @@ function Dashboard({ user, onLogout, showToast }) {
     }
   }
   function logout() {
+    showToast({ type: "success", title: "Signed out", message: "Your session has been safely closed." });
     localStorage.removeItem("sweety_token");
     onLogout();
   }

@@ -1,7 +1,35 @@
+# Dependencies
 node_modules/
-dist/
+**/node_modules/
+
+# Environment files and secrets
 .env
-*.log
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Build output and tooling caches
+dist/
+**/dist/
+.vite/
 coverage/
-server/.env
-client/.env
+
+# Logs and local runtime files
+*.log
+*.pid
+*.pid.lock
+*.seed
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary/editor files
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
