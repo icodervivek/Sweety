@@ -736,6 +736,17 @@ function ReportCard({ title, report, range }) {
 }
 function GlucoseChart({ report }) {
   const data = report?.readings || [];
+  const [activePointId, setActivePointId] = useState(null);
+  useEffect(() => {
+    if (activePointId == null) return undefined;
+    const dismissTooltip = (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest(".chart-point-hit-area")) return;
+      setActivePointId(null);
+    };
+    document.addEventListener("pointerdown", dismissTooltip);
+    return () => document.removeEventListener("pointerdown", dismissTooltip);
+  }, [activePointId]);
   if (!data.length)
     return (
       <section className="chart-card">
@@ -775,10 +786,39 @@ function GlucoseChart({ report }) {
   const path = points
     .map((point, index) => `${index ? "L" : "M"} ${point.x} ${point.y}`)
     .join(" ");
+  const dateGroups = data.reduce((groups, reading, index) => {
+    const dateKey = reading.date.slice(0, 10);
+    const current = groups[groups.length - 1];
+    if (current?.dateKey === dateKey) {
+      current.end = index;
+    } else {
+      groups.push({ dateKey, start: index, end: index });
+    }
+    return groups;
+  }, []);
+  const dateLabels = dateGroups.map((group) => ({
+    dateKey: group.dateKey,
+    x: (points[group.start].x + points[group.end].x) / 2,
+    label: formatDate(group.dateKey).replace(/, \d{4}$/, ""),
+  }));
   const grid = [0, 0.5, 1].map((ratio) => ({
     y: top + ratio * chartHeight,
     value: Math.round(max - ratio * (max - min)),
   }));
+  const activePoint = points.find((point) => point.id === activePointId);
+  const tooltipWidth = 190;
+  const tooltipHeight = 52;
+  const tooltipX = activePoint
+    ? Math.min(Math.max(activePoint.x - tooltipWidth / 2, 4), width - tooltipWidth - 4)
+    : 0;
+  const tooltipY = activePoint
+    ? activePoint.y > tooltipHeight + 18
+      ? activePoint.y - tooltipHeight - 12
+      : activePoint.y + 12
+    : 0;
+  const togglePoint = (point) => {
+    setActivePointId((current) => (current === point.id ? null : point.id));
+  };
   return (
     <section className="chart-card">
       <div className="chart-head">
@@ -834,15 +874,52 @@ function GlucoseChart({ report }) {
                 r="3.5"
                 className="chart-point"
               />
-              <text
-                x={point.x}
-                y={height - 12}
-                textAnchor="middle"
-                className="chart-date-label"
-              >
-                {point.date.slice(5)}
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="12"
+                className="chart-point-hit-area"
+                role="button"
+                tabIndex="0"
+                aria-label={`${point.value} mg/dl on ${formatDate(point.date)}${point.slotLabel ? `, ${point.slotLabel}` : ""}`}
+                onClick={() => togglePoint(point)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    togglePoint(point);
+                  }
+                }}
+              />
+            </g>
+          ))}
+          {activePoint && (
+            <g className="chart-tooltip" pointerEvents="none">
+              <rect
+                x={tooltipX}
+                y={tooltipY}
+                width={tooltipWidth}
+                height={tooltipHeight}
+                rx="10"
+                className="chart-tooltip-bg"
+              />
+              <text x={tooltipX + 12} y={tooltipY + 19} className="chart-tooltip-title">
+                {formatDate(activePoint.date)}
+              </text>
+              <text x={tooltipX + 12} y={tooltipY + 39} className="chart-tooltip-value">
+                {activePoint.value} mg/dl{activePoint.slotLabel ? ` · ${activePoint.slotLabel}` : ""}
               </text>
             </g>
+          )}
+          {dateLabels.map((date) => (
+            <text
+              key={date.dateKey}
+              x={date.x}
+              y={height - 12}
+              textAnchor="middle"
+              className="chart-date-label"
+            >
+              {date.label}
+            </text>
           ))}
         </svg>
       </div>
