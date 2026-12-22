@@ -954,6 +954,9 @@ function Dashboard({ user, onLogout, showToast }) {
     }),
     [selectedDate],
   );
+  const isSelectedToday = selectedDate === today();
+  const dailyTitle = isSelectedToday ? "Today" : formatDate(selectedDate);
+  const dailyContext = isSelectedToday ? "today" : `on ${formatDate(selectedDate)}`;
   async function refresh() {
     try {
       setError("");
@@ -1132,13 +1135,13 @@ function Dashboard({ user, onLogout, showToast }) {
           </section>
           <div className="stat-grid">
             <StatCard
-              label="Highest today"
+              label={`Highest ${dailyContext}`}
               value={dailySummary?.highest}
               suffix="mg/dl"
               tone="peach"
             />
             <StatCard
-              label="Lowest today"
+              label={`Lowest ${dailyContext}`}
               value={dailySummary?.lowest}
               suffix="mg/dl"
               tone="mint"
@@ -1220,7 +1223,7 @@ function Dashboard({ user, onLogout, showToast }) {
           </div>
           <div className="report-grid">
             <ReportCard
-              title="Today"
+              title={dailyTitle}
               report={reports.daily}
               range={ranges.daily}
             />
@@ -1241,7 +1244,7 @@ function Dashboard({ user, onLogout, showToast }) {
               <div className="panel-head">
                 <div>
                   <span className="overline">Details</span>
-                  <h2>Today’s readings</h2>
+                  <h2>{isSelectedToday ? "Today’s readings" : `Readings for ${formatDate(selectedDate)}`}</h2>
                 </div>
               </div>
               <div className="detail-grid">
