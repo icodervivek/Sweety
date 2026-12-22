@@ -42,6 +42,32 @@ function Toast({ toast, onClose }) {
     </div>
   );
 }
+function validateAuthForm(mode, form) {
+  if (mode === "register" && !form.name.trim()) return "Please enter your name.";
+  if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return "Please enter a valid email address.";
+  if (form.password.length < 8) return "Password must be at least 8 characters.";
+  return "";
+}
+function PasswordField({ value, onChange, mode }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="password-field">
+      <input
+        required
+        autoComplete={mode === "login" ? "current-password" : "new-password"}
+        type={visible ? "text" : "password"}
+        minLength="8"
+        value={value}
+        onChange={onChange}
+        placeholder="8+ characters"
+      />
+      <button type="button" className="password-toggle" onClick={() => setVisible((current) => !current)} aria-label={visible ? "Hide password" : "Show password"}>
+        <span aria-hidden="true">{visible ? "◉" : "◌"}</span>
+        {visible ? "Hide" : "Show"}
+      </button>
+    </div>
+  );
+}
 function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
@@ -51,6 +77,13 @@ function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
     event.preventDefault();
     setSaving(true);
     setError("");
+    const validationError = validateAuthForm(mode, form);
+    if (validationError) {
+      setError(validationError);
+      showToast({ type: "error", title: "Check your details", message: validationError });
+      setSaving(false);
+      return;
+    }
     try {
       const result = await apiRequest(`/auth/${mode}`, {
         method: "POST",
@@ -349,12 +382,13 @@ function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
                 Create account
               </button>
             </div>
-            <form className="auth-form" onSubmit={submit}>
+            <form className="auth-form" onSubmit={submit} noValidate>
               {mode === "register" && (
                 <label>
                   Your name
                   <input
                     required
+                    autoComplete="name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Jane Doe"
@@ -365,6 +399,7 @@ function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
                 Email address
                 <input
                   required
+                  autoComplete="email"
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -373,16 +408,7 @@ function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
               </label>
               <label>
                 Password
-                <input
-                  required
-                  type="password"
-                  minLength="8"
-                  value={form.password}
-                  onChange={(e) =>
-                    setForm({ ...form, password: e.target.value })
-                  }
-                  placeholder="8+ characters"
-                />
+                <PasswordField value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} mode={mode} />
               </label>
               {error && (
                 <p
@@ -471,6 +497,13 @@ function AuthScreen({ onAuthenticated, showToast, onBack }) {
     event.preventDefault();
     setSaving(true);
     setError("");
+    const validationError = validateAuthForm(mode, form);
+    if (validationError) {
+      setError(validationError);
+      showToast({ type: "error", title: "Check your details", message: validationError });
+      setSaving(false);
+      return;
+    }
     try {
       const result = await apiRequest(`/auth/${mode}`, {
         method: "POST",
@@ -588,12 +621,13 @@ function AuthScreen({ onAuthenticated, showToast, onBack }) {
               Create account
             </button>
           </div>
-          <form className="auth-form" onSubmit={submit}>
+          <form className="auth-form" onSubmit={submit} noValidate>
             {mode === "register" && (
               <label>
                 Your name
                 <input
                   required
+                  autoComplete="name"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Jane Doe"
@@ -604,6 +638,7 @@ function AuthScreen({ onAuthenticated, showToast, onBack }) {
               Email address
               <input
                 required
+                autoComplete="email"
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -612,14 +647,7 @@ function AuthScreen({ onAuthenticated, showToast, onBack }) {
             </label>
             <label>
               Password
-              <input
-                required
-                type="password"
-                minLength="8"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="8+ characters"
-              />
+              <PasswordField value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} mode={mode} />
             </label>
             {error && (
               <p

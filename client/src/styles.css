@@ -53,6 +53,11 @@ h1 { letter-spacing: -.055em; }
 label { color: #5e6b62; display: grid; font-size: .8rem; font-weight: 700; gap: 7px; margin: 15px 0; }
 input, select { background: #fff; border: 1px solid #e0e6df; border-radius: 10px; color: #202522; outline: none; padding: 12px 13px; width: 100%; }
 input:focus, select:focus { border-color: #76a486; box-shadow: 0 0 0 3px rgba(118,164,134,.16); }
+.password-field { position: relative; }
+.password-field input { padding-right: 72px; }
+.password-toggle { align-items: center; background: transparent; border: 0; border-radius: 8px; color: #6b8574; display: inline-flex; font-size: .68rem; gap: 5px; height: 34px; padding: 0 8px; position: absolute; right: 7px; top: 8px; }
+.password-toggle:hover { background: #edf4ec; color: #2e6d4c; }
+.password-toggle span { font-size: .9rem; }
 .auth-form .button { margin-top: 7px; padding: 14px; }.fine-print { color: #a0aaa1; font-size: .71rem; line-height: 1.5; margin-top: 20px; text-align: center; }
 
 /* App shell */

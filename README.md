@@ -63,8 +63,17 @@ Reading values must be whole numbers from 40 through 600 mg/dl. Dates cannot be 
 
 Screenshots are stored in `docs/screenshots/`:
 
-- `homepage.png` — public landing page and hero visualization.
-- `dashboard.png` — authenticated dashboard with daily summary and reading history.
+- `sweety-product-walkthrough-collage.png` — labeled 4×3 product walkthrough collage.
+- `01-homepage-hero.png`, `02-homepage-dashboard-preview.png`, `03-homepage-features-flow.png` — public landing page sections.
+- `04-auth-login.png`, `05-auth-validation-error.png`, `06-auth-registration.png` — authentication states.
+- `07-dashboard-overview.png`, `08-daily-log-and-reports.png`, `09-reports-summary.png`, `10-insights-glucose-chart.png` — authenticated dashboard and reporting views.
+- `11-add-reading-modal.png`, `12-delete-reading-confirmation.png` — reading CRUD modal states.
+
+To regenerate the collage after replacing screenshots, run:
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File .\docs\create-screenshot-collage.ps1
+```
 
 For the final 2–3 minute walkthrough, show the same flow in the running app: create an account or use the demo account, add/edit/delete a reading, trigger a validation message, open the marked-date calendar, and scroll to the daily, month-to-date, previous-month reports and glucose chart.
 
