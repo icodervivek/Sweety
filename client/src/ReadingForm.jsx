@@ -51,7 +51,7 @@ export function ReadingForm({ date, editing, onSaved, onCancel, markedDates = []
   }
 
   return (
-    <form className="reading-form" onSubmit={submit}>
+    <form className="reading-form" onSubmit={submit} noValidate>
       <div className="form-heading"><h2>{editing ? 'Edit reading' : 'Add a reading'}</h2>{editing && <button type="button" className="link-button" onClick={onCancel}>Cancel</button>}</div>
       <label>Date<DatePicker value={readingDate} onChange={setReadingDate} compact markedDates={markedDates} /></label>
       <label>Time slot<select aria-label="Time slot" value={slot} onChange={(event) => setSlot(event.target.value)}>{slotOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
