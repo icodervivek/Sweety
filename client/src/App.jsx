@@ -303,7 +303,7 @@ function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
           <div className="landing-steps" id="how-it-works">
             <div className="section-intro">
               <span className="overline">A small ritual</span>
-              <h2>Three steps to a clearer day.</h2>
+              <h2>Four steps to a clearer day.</h2>
             </div>
             <div className="steps-grid">
               <div>
