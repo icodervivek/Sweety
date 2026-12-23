@@ -31,16 +31,25 @@ export function DatePicker({
   useEffect(() => setViewDate(new Date(`${value}T00:00:00`)), [value]);
   useEffect(() => {
     function closeOnOutside(event) {
-      if (pickerRef.current && !pickerRef.current.contains(event.target))
-        setOpen(false);
+      if (!pickerRef.current) return;
+
+      // Use the composed event path as well as contains() so this remains
+      // reliable when the picker is rendered inside a modal or portal.
+      const path =
+        typeof event.composedPath === "function" ? event.composedPath() : [];
+      const clickedInside = path.length
+        ? path.includes(pickerRef.current)
+        : pickerRef.current.contains(event.target);
+
+      if (!clickedInside) setOpen(false);
     }
     function closeOnEscape(event) {
       if (event.key === "Escape") setOpen(false);
     }
-    document.addEventListener("mousedown", closeOnOutside);
+    document.addEventListener("pointerdown", closeOnOutside, true);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener("mousedown", closeOnOutside);
+      document.removeEventListener("pointerdown", closeOnOutside, true);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, []);
