@@ -43,9 +43,12 @@ function Toast({ toast, onClose }) {
   );
 }
 function validateAuthForm(mode, form) {
-  if (mode === "register" && !form.name.trim()) return "Please enter your name.";
-  if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return "Please enter a valid email address.";
-  if (form.password.length < 8) return "Password must be at least 8 characters.";
+  if (mode === "register" && !form.name.trim())
+    return "Please enter your name.";
+  if (!/^\S+@\S+\.\S+$/.test(form.email.trim()))
+    return "Please enter a valid email address.";
+  if (form.password.length < 8)
+    return "Password must be at least 8 characters.";
   return "";
 }
 function PasswordField({ value, onChange, mode }) {
@@ -61,7 +64,12 @@ function PasswordField({ value, onChange, mode }) {
         onChange={onChange}
         placeholder="8+ characters"
       />
-      <button type="button" className="password-toggle" onClick={() => setVisible((current) => !current)} aria-label={visible ? "Hide password" : "Show password"}>
+      <button
+        type="button"
+        className="password-toggle"
+        onClick={() => setVisible((current) => !current)}
+        aria-label={visible ? "Hide password" : "Show password"}
+      >
         <span aria-hidden="true">{visible ? "◉" : "◌"}</span>
         {visible ? "Hide" : "Show"}
       </button>
@@ -80,7 +88,11 @@ function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
     const validationError = validateAuthForm(mode, form);
     if (validationError) {
       setError(validationError);
-      showToast({ type: "error", title: "Check your details", message: validationError });
+      showToast({
+        type: "error",
+        title: "Check your details",
+        message: validationError,
+      });
       setSaving(false);
       return;
     }
@@ -224,7 +236,7 @@ function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
                 <span className="overline">A calmer dashboard</span>
                 <h2>Know your day at a glance.</h2>
               </div>
-              <span className="preview-av">Today · Dec 22</span>
+
               <span className="preview-av">Today · Dec 22</span>
             </div>
             <div className="preview-stats">
@@ -408,7 +420,13 @@ function LandingAuthScreen({ onAuthenticated, showToast, onOpenAuth }) {
               </label>
               <label>
                 Password
-                <PasswordField value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} mode={mode} />
+                <PasswordField
+                  value={form.password}
+                  onChange={(e) =>
+                    setForm({ ...form, password: e.target.value })
+                  }
+                  mode={mode}
+                />
               </label>
               {error && (
                 <p
@@ -500,7 +518,11 @@ function AuthScreen({ onAuthenticated, showToast, onBack }) {
     const validationError = validateAuthForm(mode, form);
     if (validationError) {
       setError(validationError);
-      showToast({ type: "error", title: "Check your details", message: validationError });
+      showToast({
+        type: "error",
+        title: "Check your details",
+        message: validationError,
+      });
       setSaving(false);
       return;
     }
@@ -647,7 +669,11 @@ function AuthScreen({ onAuthenticated, showToast, onBack }) {
             </label>
             <label>
               Password
-              <PasswordField value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} mode={mode} />
+              <PasswordField
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                mode={mode}
+              />
             </label>
             {error && (
               <p
@@ -741,7 +767,8 @@ function GlucoseChart({ report }) {
     if (activePointId == null) return undefined;
     const dismissTooltip = (event) => {
       const target = event.target;
-      if (target instanceof Element && target.closest(".chart-point-hit-area")) return;
+      if (target instanceof Element && target.closest(".chart-point-hit-area"))
+        return;
       setActivePointId(null);
     };
     document.addEventListener("pointerdown", dismissTooltip);
@@ -809,7 +836,10 @@ function GlucoseChart({ report }) {
   const tooltipWidth = 190;
   const tooltipHeight = 52;
   const tooltipX = activePoint
-    ? Math.min(Math.max(activePoint.x - tooltipWidth / 2, 4), width - tooltipWidth - 4)
+    ? Math.min(
+        Math.max(activePoint.x - tooltipWidth / 2, 4),
+        width - tooltipWidth - 4,
+      )
     : 0;
   const tooltipY = activePoint
     ? activePoint.y > tooltipHeight + 18
@@ -902,11 +932,20 @@ function GlucoseChart({ report }) {
                 rx="10"
                 className="chart-tooltip-bg"
               />
-              <text x={tooltipX + 12} y={tooltipY + 19} className="chart-tooltip-title">
+              <text
+                x={tooltipX + 12}
+                y={tooltipY + 19}
+                className="chart-tooltip-title"
+              >
                 {formatDate(activePoint.date)}
               </text>
-              <text x={tooltipX + 12} y={tooltipY + 39} className="chart-tooltip-value">
-                {activePoint.value} mg/dl{activePoint.slotLabel ? ` · ${activePoint.slotLabel}` : ""}
+              <text
+                x={tooltipX + 12}
+                y={tooltipY + 39}
+                className="chart-tooltip-value"
+              >
+                {activePoint.value} mg/dl
+                {activePoint.slotLabel ? ` · ${activePoint.slotLabel}` : ""}
               </text>
             </g>
           )}
@@ -956,7 +995,9 @@ function Dashboard({ user, onLogout, showToast }) {
   );
   const isSelectedToday = selectedDate === today();
   const dailyTitle = isSelectedToday ? "Today" : formatDate(selectedDate);
-  const dailyContext = isSelectedToday ? "today" : `on ${formatDate(selectedDate)}`;
+  const dailyContext = isSelectedToday
+    ? "today"
+    : `on ${formatDate(selectedDate)}`;
   async function refresh() {
     try {
       setError("");
@@ -978,8 +1019,14 @@ function Dashboard({ user, onLogout, showToast }) {
   useEffect(() => {
     const start = new Date();
     start.setFullYear(start.getFullYear() - 1, 0, 1);
-    apiRequest(`/readings?from=${start.toISOString().slice(0, 10)}&to=${today()}`)
-      .then((result) => setLoggedDates([...new Set(result.readings.map((reading) => reading.date))]))
+    apiRequest(
+      `/readings?from=${start.toISOString().slice(0, 10)}&to=${today()}`,
+    )
+      .then((result) =>
+        setLoggedDates([
+          ...new Set(result.readings.map((reading) => reading.date)),
+        ]),
+      )
       .catch(() => {});
   }, []);
   async function deleteReading() {
@@ -1006,7 +1053,11 @@ function Dashboard({ user, onLogout, showToast }) {
     }
   }
   function logout() {
-    showToast({ type: "success", title: "Signed out", message: "Your session has been safely closed." });
+    showToast({
+      type: "success",
+      title: "Signed out",
+      message: "Your session has been safely closed.",
+    });
     localStorage.removeItem("sweety_token");
     onLogout();
   }
@@ -1084,7 +1135,11 @@ function Dashboard({ user, onLogout, showToast }) {
             </span>
           </div>
           <div className="topbar-actions">
-            <DatePicker value={selectedDate} onChange={setSelectedDate} markedDates={loggedDates} />
+            <DatePicker
+              value={selectedDate}
+              onChange={setSelectedDate}
+              markedDates={loggedDates}
+            />
           </div>
         </header>
         <div className="content-wrap">
@@ -1244,7 +1299,11 @@ function Dashboard({ user, onLogout, showToast }) {
               <div className="panel-head">
                 <div>
                   <span className="overline">Details</span>
-                  <h2>{isSelectedToday ? "Today’s readings" : `Readings for ${formatDate(selectedDate)}`}</h2>
+                  <h2>
+                    {isSelectedToday
+                      ? "Today’s readings"
+                      : `Readings for ${formatDate(selectedDate)}`}
+                  </h2>
                 </div>
               </div>
               <div className="detail-grid">
@@ -1296,7 +1355,10 @@ function Dashboard({ user, onLogout, showToast }) {
               markedDates={loggedDates}
               onCancel={closeForm}
               onSaved={(savedDate) => {
-                if (savedDate) setLoggedDates((dates) => dates.includes(savedDate) ? dates : [...dates, savedDate]);
+                if (savedDate)
+                  setLoggedDates((dates) =>
+                    dates.includes(savedDate) ? dates : [...dates, savedDate],
+                  );
                 const wasEditing = Boolean(editing);
                 closeForm();
                 refresh();
